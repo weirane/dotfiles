@@ -122,7 +122,11 @@ end
 
 local function copy_to_tmux(reference)
     local target = right_pane(vim.env.TMUX_PANE)
-    local command = { "tmux", "set-buffer", "--", reference }
+    local copied_message = "File reference copied"
+    local command = {
+        "tmux", "set-buffer", "--", reference,
+        ";", "display-message", "-p", copied_message,
+    }
     if target and not target.dead and is_agent(target) then
         -- One tmux command list keeps another copy from replacing the buffer before paste.
         vim.list_extend(command, {
@@ -135,6 +139,8 @@ local function copy_to_tmux(reference)
     if not result or result.code ~= 0 then
         vim.notify("Could not complete file reference handoff in tmux", vim.log.levels.ERROR)
     end
+    -- Copy can succeed even if the agent pane disappears before paste.
+    return result ~= nil and result.stdout == copied_message .. "\n"
 end
 
 function M.setup()
@@ -145,10 +151,17 @@ function M.setup()
             return
         end
 
+        local copied
         if vim.env.TMUX then
-            copy_to_tmux(reference)
+            copied = copy_to_tmux(reference)
         elseif vim.fn.has("mac") == 1 then
-            vim.fn.setreg("+", reference, "v")
+            copied = vim.fn.setreg("+", reference, "v") == 0 and vim.fn.getreg("+") == reference
+            if not copied then
+                vim.notify("Could not copy file reference to the clipboard", vim.log.levels.ERROR)
+            end
+        end
+        if copied then
+            vim.cmd.normal({ bang = true, args = { "\027" } })
         end
     end, { desc = "Copy file reference for agent" })
 end
