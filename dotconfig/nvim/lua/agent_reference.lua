@@ -1,6 +1,6 @@
 local M = {}
 
-local agents = { codex = true, pi = true, claude = true, opencode = true }
+local agents = { codex = true, pi = true, claude = true, dsclaude = true, opencode = true }
 local agent_packages = {
     "/node_modules/@openai/codex/",
     "/node_modules/@anthropic-ai/claude-code/",
@@ -15,21 +15,6 @@ local function run(command)
     end
 end
 
-local function relative_path(directory, file)
-    local prefix = ""
-    local path = vim.fs.relpath(directory, file)
-    while not path do
-        local parent = vim.fs.dirname(directory)
-        if not parent or parent == directory then
-            return file
-        end
-        directory = parent
-        prefix = prefix .. "../"
-        path = vim.fs.relpath(directory, file)
-    end
-    return prefix .. path
-end
-
 local function file_reference(launch_directory)
     local file = vim.api.nvim_buf_get_name(0)
     if vim.bo.buftype ~= "" or file == "" or file:find("%c") then
@@ -42,7 +27,8 @@ local function file_reference(launch_directory)
     local first = math.min(anchor, cursor)
     local last = math.max(anchor, cursor)
     local lines = first == last and tostring(first) or (first .. "-" .. last)
-    return relative_path(launch_directory, file) .. ":" .. lines .. " "
+    local path = vim.fs.relpath(launch_directory, file) or file
+    return path .. ":" .. lines .. " "
 end
 
 local function is_agent(pane)
