@@ -39,8 +39,6 @@
     ff = only
 [log]
     date = iso
-[init]
-    defaultBranch = master
 [include]
     path = ~/.dotfiles/local/gitconfig
 

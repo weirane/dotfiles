@@ -38,7 +38,6 @@ rule: --add title='^Dropdown Terminal$' scratchpad=dropdownterm
 
 apps_manage_on=(
     'Alacritty' 'alacritty' 'Firefox' 'Zen' 'Zotero'
-    'Microsoft Word' 'Microsoft Excel' 'Microsoft PowerPoint'
     'Pages' 'Numbers' 'Keynote' 'Code' 'Zed'
 )
 rule: --add app!="^(${(j:|:)apps_manage_on})$" manage=off
