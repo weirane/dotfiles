@@ -15,11 +15,16 @@ local function run(command)
     end
 end
 
-local function file_reference(launch_directory)
+local function file_reference(launch_directory, visual)
     local file = vim.api.nvim_buf_get_name(0)
     if vim.bo.buftype ~= "" or file == "" or file:find("%c") then
-        vim.notify("Select lines in a named file to copy a file reference", vim.log.levels.WARN)
+        vim.notify("Open a named file to copy a file reference", vim.log.levels.WARN)
         return
+    end
+
+    local path = vim.fs.relpath(launch_directory, file) or file
+    if not visual then
+        return path .. " "
     end
 
     local anchor = vim.fn.line("v")
@@ -27,7 +32,6 @@ local function file_reference(launch_directory)
     local first = math.min(anchor, cursor)
     local last = math.max(anchor, cursor)
     local lines = first == last and tostring(first) or (first .. "-" .. last)
-    local path = vim.fs.relpath(launch_directory, file) or file
     return path .. ":" .. lines .. " "
 end
 
@@ -145,8 +149,9 @@ end
 
 function M.setup()
     local launch_directory = vim.fn.getcwd()
-    vim.keymap.set("x", "<leader>a", function()
-        local reference = file_reference(launch_directory)
+    vim.keymap.set({ "n", "x" }, "<leader>a", function()
+        local visual = vim.fn.mode() ~= "n"
+        local reference = file_reference(launch_directory, visual)
         if not reference then
             return
         end
@@ -160,7 +165,7 @@ function M.setup()
                 vim.notify("Could not copy file reference to the clipboard", vim.log.levels.ERROR)
             end
         end
-        if copied then
+        if copied and visual then
             vim.cmd.normal({ bang = true, args = { "\027" } })
         end
     end, { desc = "Copy file reference for agent" })
