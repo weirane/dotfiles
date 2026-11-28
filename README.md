@@ -123,3 +123,11 @@ Use Karabiner (`brew install --cask karabiner-elements`), then add a complex mod
     ]
 }
 ```
+
+## Tests
+
+Run the repository’s tests from the repo root.
+
+```sh
+python3 -B -m unittest discover -s tests -v
+```
