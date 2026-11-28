@@ -11,6 +11,7 @@ endif
 
 let s:dir = expand('<sfile>:p:h')
 exec 'source ' . s:dir . '/general.vim'
+lua require('agent_reference').setup()
 exec 'source ' . s:dir . '/plugin.vim'
 
 if filereadable(expand('~/.dotfiles/local/vimrc'))
